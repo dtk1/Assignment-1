@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -e
+set -o pipefail
 
 # Script to build, compile, and run all Assignment 1 example programs.
 
@@ -19,18 +20,31 @@ echo "----------------------------------------------------------"
 PASSED=0
 TOTAL=0
 FAILED=0
+tmp_dir=$(mktemp -d)
+trap 'rm -rf "$tmp_dir"' EXIT
 
 for eta_file in examples/*.eta; do
     [ -f "$eta_file" ] || continue
     TOTAL=$((TOTAL + 1))
     base_name=$(basename "$eta_file")
-    wat_file="${eta_file%.eta}.wat"
+    source_file="$tmp_dir/$base_name"
+    wat_file="${source_file%.eta}.wat"
 
     # Extract expected value from source comments
-    expected=$(grep -E "^// EXPECT:" "$eta_file" | head -n 1 | awk '{print $3}')
+    expected=$(awk '/^\/\/ EXPECT:/ { print $3; exit }' "$eta_file")
+    if [[ ! "$expected" =~ ^-?[0-9]+$ ]]; then
+        echo "[-] FAIL: $base_name has no valid expected value"
+        FAILED=$((FAILED + 1))
+        continue
+    fi
 
     # 1. Compile .eta -> .wat
-    ./target/debug/rwetac "$eta_file"
+    cp "$eta_file" "$source_file"
+    if ! ./target/debug/rwetac "$source_file"; then
+        echo "[-] FAIL: $base_name compilation failed"
+        FAILED=$((FAILED + 1))
+        continue
+    fi
 
     if [ ! -f "$wat_file" ]; then
         echo "[-] FAIL: $base_name did not produce $wat_file"
@@ -39,11 +53,15 @@ for eta_file in examples/*.eta; do
     fi
 
     # 2. Run .wat using runtime and capture output
-    output=$(./target/debug/runtime "$wat_file" 2>&1)
-    rm -f "$wat_file"
+    if ! output=$(./target/debug/runtime "$wat_file" 2>&1); then
+        echo "[-] FAIL: $base_name runtime failed"
+        printf '%s\n' "$output"
+        FAILED=$((FAILED + 1))
+        continue
+    fi
 
     # Extract return value: Result : [I64(X)]
-    result=$(echo "$output" | grep "Result :" | sed -E 's/.*Result : \[I64\(([0-9-]+)\)\].*/\1/')
+    result=$(printf '%s\n' "$output" | sed -nE 's/.*Result : \[I64\((-?[0-9]+)\)\].*/\1/p')
 
     if [ "$result" = "$expected" ]; then
         printf "[\033[32mPASS\033[0m] %-30s Expected: %-5s Got: %-5s\n" "$base_name" "$expected" "$result"
@@ -57,7 +75,10 @@ done
 echo "----------------------------------------------------------"
 echo "Summary: $PASSED / $TOTAL examples passed."
 
-if [ "$FAILED" -eq 0 ]; then
+if [ "$TOTAL" -ne 6 ]; then
+    echo "Expected 6 examples, found $TOTAL."
+    exit 1
+elif [ "$FAILED" -eq 0 ]; then
     echo -e "\033[32mAll examples passed successfully!\033[0m"
     exit 0
 else

@@ -756,7 +756,9 @@ impl<'a> Parser<'a> {
             self.consume();
         }
 
-        let flag_name = format!("_do_flag_{}", self.loop_counter);
+        // '$' cannot occur in a source identifier, so neither the body nor the
+        // condition can capture this synthetic local.
+        let flag_name = format!("$do_flag_{}", self.loop_counter);
         self.loop_counter += 1;
 
         // Desugar into:

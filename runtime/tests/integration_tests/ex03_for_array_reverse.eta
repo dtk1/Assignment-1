@@ -5,7 +5,7 @@
 // - Heap array allocation and indexing
 // - Using `for` loop to populate elements
 // - In-place array element swapping inside a `for` loop
-// - Array bounds check and length usage
+// - Indexing with a fixed array size and a separate loop bound
 
 main(): int {
     n: int = 6
