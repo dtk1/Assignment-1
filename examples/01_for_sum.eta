@@ -1,0 +1,17 @@
+// EXPECT: 55
+// Example 1: Arithmetic Progression Sum using a basic for loop
+//
+// Features demonstrated:
+// - Declaration of induction variable `i: int = 1` in `for` loop initialization
+// - Loop continuation condition `i <= n`
+// - Step update statement `i = i + 1`
+// - Accumulation into a running sum
+
+main(): int {
+    n: int = 10
+    sum: int = 0
+    for i: int = 1; i <= n; i = i + 1 {
+        sum = sum + i
+    }
+    return sum
+}

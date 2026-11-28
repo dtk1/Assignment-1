@@ -1,0 +1,28 @@
+// EXPECT: 361
+// Example 3: Heap array allocation and in-place reversal using for loops
+//
+// Features demonstrated:
+// - Heap array allocation and indexing
+// - Using `for` loop to populate elements
+// - In-place array element swapping inside a `for` loop
+// - Array bounds check and length usage
+
+main(): int {
+    n: int = 6
+    arr: int[6]
+    for i: int = 0; i < n; i = i + 1 {
+        arr[i] = (i + 1) * (i + 1)
+    }
+    // arr is now: [1, 4, 9, 16, 25, 36]
+
+    // In-place reverse
+    for i: int = 0; i < n / 2; i = i + 1 {
+        swap: int = arr[i]
+        arr[i] = arr[n - 1 - i]
+        arr[n - 1 - i] = swap
+    }
+    // arr is now: [36, 25, 16, 9, 4, 1]
+
+    // Verify first element is 36 and last is 1: 36 * 10 + 1 = 361
+    return arr[0] * 10 + arr[5]
+}

@@ -1,0 +1,24 @@
+// EXPECT: 16
+// Example 4: Collatz sequence step counter using do/while
+//
+// Features demonstrated:
+// - `do { ... } while (cond)` loop with conditional branching (`if/else`) inside
+// - Post-condition checking where condition changes dynamically
+// - State update across multiple iterations
+
+collatz(n: int): int {
+    steps: int = 0
+    do {
+        if (n % 2 == 0) {
+            n = n / 2
+        } else {
+            n = 3 * n + 1
+        }
+        steps = steps + 1
+    } while (n != 1)
+    return steps
+}
+
+main(): int {
+    return collatz(7)
+}
